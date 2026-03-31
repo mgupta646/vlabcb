@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>V-Lab AI Assistant | NYU Stern VRI</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2357068c'/><polyline points='3,24 9,14 15,19 21,9 27,13 30,7' stroke='%23f0b429' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --p1:#2d0047;--p2:#57068c;--p3:#7209b7;--p4:#9d4edd;--p5:#c77dff;
+  --g1:#c8971c;--g2:#f0b429;--g3:#ffd166;
+  --bg:#07070f;--s1:#0d0d1a;--s2:#111120;--s3:#171728;--s4:#1e1e35;
+  --bd1:#1a1a2e;--bd2:#252540;--bd3:#323258;
+  --tx1:#eeeef8;--tx2:#a8a8cc;--tx3:#6060a0;--tx4:#35355a;
+  --green:#22c55e;--red:#ef4444;
+  --r1:14px;--r2:10px;--r3:7px;
+  --shadow:0 4px 24px rgba(0,0,0,.5);
+  --glow-p:0 0 24px rgba(87,6,140,.35);
+  --glow-g:0 0 24px rgba(200,151,28,.2);
+  --font:'DM Sans',system-ui,sans-serif;
+  --mono:'DM Mono',monospace;
+}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--tx1);-webkit-font-smoothing:antialiased;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(87,6,140,.15),transparent);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(87,6,140,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(87,6,140,.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+
+.app{display:flex;flex-direction:column;height:100vh;max-width:960px;margin:0 auto;position:relative;z-index:1;}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,var(--p1) 0%,#3d0065 50%,var(--p2) 100%);
+  padding:0 20px;height:56px;display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid rgba(200,151,28,.2);flex-shrink:0;
+  box-shadow:0 4px 40px rgba(87,6,140,.5);position:relative;overflow:hidden;
+}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g1) 30%,var(--g2) 50%,var(--g1) 70%,transparent);}
+.logo-icon{width:36px;height:36px;background:rgba(255,255,255,.07);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;border:1px solid rgba(200,151,28,.25);flex-shrink:0;}
+.logo-icon svg{width:20px;height:20px;}
+.logo-text .t1{font-size:.9rem;font-weight:700;color:#fff;letter-spacing:-.02em;}
+.logo-text .t2{font-size:.58rem;color:rgba(255,255,255,.45);letter-spacing:.1em;text-transform:uppercase;}
+.hdr-div{width:1px;height:24px;background:rgba(255,255,255,.08);flex-shrink:0;}
+.stern-badge{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  border-radius:20px;padding:2px 10px;font-size:.6rem;color:rgba(255,255,255,.5);font-weight:600;letter-spacing:.06em;}
+.hdr-space{flex:1;}
+.ai-badge{display:flex;align-items:center;gap:5px;background:rgba(34,197,94,.07);
+  border:1px solid rgba(34,197,94,.18);border-radius:20px;padding:4px 10px;}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 6px var(--green);animation:pulse 2.5s infinite;}
+.ai-badge span{font-size:.6rem;color:rgba(34,197,94,.85);font-weight:600;}
+@keyframes pulse{0%,100%{opacity:1}60%{opacity:.35}}
+.events-btn{background:rgba(200,151,28,.1);border:1px solid rgba(200,151,28,.35);
+  color:var(--g2);font-size:.65rem;font-weight:600;padding:4px 12px;border-radius:20px;
+  cursor:pointer;font-family:var(--font);transition:all .2s;white-space:nowrap;}
+.events-btn:hover{background:var(--g1);color:#000;}
+
+/* NAV BARS */
+.nav-bar{display:flex;align-items:center;padding:0 16px;height:34px;gap:0;
+  overflow-x:auto;flex-shrink:0;scrollbar-width:none;border-bottom:1px solid var(--bd1);}
+.nav-bar::-webkit-scrollbar{display:none;}
+.nav-bar.docs{background:var(--s1);}
+.nav-bar.live{background:var(--s2);}
+.nav-label{font-size:.56rem;font-weight:700;color:var(--tx4);text-transform:uppercase;
+  letter-spacing:.1em;white-space:nowrap;padding-right:12px;margin-right:4px;
+  border-right:1px solid var(--bd1);flex-shrink:0;}
+.nav-link{display:inline-flex;align-items:center;gap:3px;font-size:.63rem;font-weight:500;
+  color:var(--tx3);padding:0 10px;height:34px;text-decoration:none;border-right:1px solid var(--bd1);
+  white-space:nowrap;transition:all .18s;flex-shrink:0;}
+.nav-link:hover{color:var(--g2);background:rgba(200,151,28,.05);}
+.nav-link.live-link{color:var(--p4);font-weight:600;font-size:.61rem;}
+.nav-link.live-link:hover{color:var(--g2);background:rgba(87,6,140,.08);}
+
+/* CONTROLS */
+.controls{background:var(--s2);border-bottom:1px solid var(--bd1);
+  padding:6px 16px;display:flex;gap:8px;flex-shrink:0;align-items:center;}
+.ctrl-grp{display:flex;align-items:center;gap:6px;flex:1;min-width:0;}
+.ctrl-lbl{font-size:.58rem;font-weight:700;color:var(--tx4);text-transform:uppercase;
+  letter-spacing:.08em;white-space:nowrap;flex-shrink:0;}
+.sel{flex:1;min-width:0;background:var(--s3);border:1px solid var(--bd2);color:var(--tx1);
+  font-size:.7rem;font-family:var(--font);padding:4px 24px 4px 8px;border-radius:var(--r3);
+  cursor:pointer;outline:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5'%3E%3Cpath fill='%236060a0' d='M0 0l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 7px center;transition:border-color .2s;}
+.sel:focus{border-color:var(--p3);box-shadow:0 0 0 2px rgba(114,9,183,.15);}
+.sel option,.sel optgroup{background:var(--s3);}
+.ctrl-div{width:1px;height:20px;background:var(--bd1);flex-shrink:0;}
+
+/* CHIPS */
+.chips-wrap{background:var(--s1);border-bottom:1px solid var(--bd1);
+  display:flex;align-items:center;flex-shrink:0;padding:0 4px;gap:2px;}
+.sarr{background:none;border:none;color:var(--tx4);font-size:.9rem;cursor:pointer;
+  width:24px;height:30px;display:flex;align-items:center;justify-content:center;
+  border-radius:5px;transition:all .18s;flex-shrink:0;font-family:var(--font);}
+.sarr:hover{color:var(--g2);background:rgba(200,151,28,.07);}
+.chips{flex:1;padding:4px 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{background:var(--s3);border:1px solid var(--bd2);color:var(--tx3);font-size:.61rem;
+  font-weight:500;font-family:var(--font);padding:3px 10px;border-radius:20px;
+  cursor:pointer;white-space:nowrap;transition:all .18s;flex-shrink:0;}
+.chip:hover{background:rgba(87,6,140,.25);border-color:var(--p3);color:var(--p4);}
+
+/* MESSAGES */
+.msgs{flex:1;overflow-y:auto;padding:18px 18px;display:flex;flex-direction:column;
+  gap:16px;scrollbar-width:thin;scrollbar-color:var(--bd1) transparent;scroll-behavior:smooth;}
+.msgs::-webkit-scrollbar{width:3px;}
+.msgs::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px;}
+
+/* WELCOME */
+.welcome{background:var(--s2);border:1px solid var(--bd2);border-radius:var(--r1);
+  padding:20px 22px;max-width:660px;position:relative;overflow:hidden;box-shadow:var(--shadow);}
+.welcome::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--p2),var(--g1),var(--p3));}
+.w-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}
+.w-avatar{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--p1),var(--p2));
+  border:1px solid rgba(200,151,28,.25);display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;cursor:pointer;}
+.w-head-text h2{font-size:.92rem;font-weight:700;color:var(--tx1);margin-bottom:2px;}
+.w-head-text p{font-size:.75rem;color:var(--tx3);line-height:1.6;}
+.w-stats{display:flex;gap:7px;margin-bottom:13px;flex-wrap:wrap;}
+.w-stat{background:var(--s3);border:1px solid var(--bd1);border-radius:var(--r3);
+  padding:6px 12px;text-align:center;flex:1;min-width:72px;}
+.w-stat .val{font-size:.9rem;font-weight:700;color:var(--g2);line-height:1;}
+.w-stat .lbl{font-size:.58rem;color:var(--tx4);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+.w-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:13px;}
+.w-card{background:var(--s3);border:1px solid var(--bd1);border-radius:var(--r3);padding:9px 11px;}
+.w-card h4{font-size:.58rem;font-weight:700;color:var(--tx4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.w-link{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--tx3);text-decoration:none;
+  padding:2px 0;transition:color .15s;cursor:pointer;background:none;border:none;
+  font-family:var(--font);text-align:left;width:100%;}
+.w-link:hover{color:var(--g2);}
+.w-dot{width:4px;height:4px;border-radius:50%;background:var(--p3);flex-shrink:0;}
+.w-pills{display:flex;flex-wrap:wrap;gap:5px;}
+.w-pill{background:var(--s3);border:1px solid var(--bd2);color:var(--tx3);font-size:.67rem;
+  font-family:var(--font);padding:3px 11px;border-radius:20px;cursor:pointer;transition:all .18s;}
+.w-pill:hover{background:rgba(87,6,140,.22);border-color:var(--p3);color:var(--p4);}
+
+/* MESSAGES */
+.msg{display:flex;gap:8px;max-width:88%;animation:rise .2s ease;}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.msg.bot{align-self:flex-start;}
+.msg-av{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-weight:700;flex-shrink:0;margin-top:2px;font-size:.7rem;}
+.user .msg-av{background:linear-gradient(135deg,var(--p2),var(--p3));color:#fff;}
+.bot .msg-av{background:var(--s3);border:1px solid var(--bd2);color:var(--g2);}
+.msg-body{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.msg-meta{display:flex;align-items:center;gap:5px;padding:0 2px;}
+.user .msg-meta{flex-direction:row-reverse;}
+.msg-name{font-size:.56rem;font-weight:700;color:var(--tx4);letter-spacing:.04em;}
+.msg-time{font-size:.52rem;color:var(--tx4);}
+.bubble{padding:10px 13px;border-radius:var(--r2);font-size:.8rem;line-height:1.78;word-wrap:break-word;}
+.user .bubble{background:linear-gradient(135deg,var(--p2),var(--p3));color:#fff;border-radius:var(--r2) var(--r3) var(--r2) var(--r2);}
+.bot .bubble{background:var(--s2);color:var(--tx1);border:1px solid var(--bd2);border-radius:var(--r3) var(--r2) var(--r2) var(--r2);box-shadow:var(--shadow);}
+.bubble.err{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.04);}
+.bubble.err p{color:#f87171;}
+.msg-actions{display:flex;gap:4px;padding:0 2px;opacity:0;transition:opacity .2s;}
+.msg:hover .msg-actions{opacity:1;}
+.act-btn{background:var(--s3);border:1px solid var(--bd2);color:var(--tx4);font-size:.56rem;
+  font-family:var(--font);padding:2px 8px;border-radius:20px;cursor:pointer;transition:all .15s;}
+.act-btn:hover{color:var(--tx2);border-color:var(--bd3);}
+.act-btn.copied{color:var(--green);border-color:rgba(34,197,94,.3);}
+
+/* BUBBLE CONTENT */
+.bubble h3{color:var(--g2);font-size:.85rem;font-weight:700;margin:0 0 8px;
+  padding-bottom:7px;border-bottom:1px solid var(--bd1);line-height:1.3;}
+.bubble h4{color:#b4a0ff;font-size:.68rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.07em;margin:10px 0 5px;}
+.bubble strong{color:var(--g2);font-weight:600;}
+.bubble em{color:#9090c0;font-style:italic;}
+.bubble p{margin:3px 0;color:var(--tx2);}
+.bubble ul,.bubble ol{padding-left:17px;margin:5px 0;}
+.bubble li{margin:3px 0;color:var(--tx2);}
+.bubble a{color:var(--g2);text-decoration:none;border-bottom:1px solid rgba(200,151,28,.22);transition:all .15s;}
+.bubble a:hover{color:var(--g3);border-color:var(--g2);}
+.bubble code{background:rgba(87,6,140,.16);border:1px solid rgba(87,6,140,.28);padding:1px 5px;
+  border-radius:4px;font-family:var(--mono);font-size:.73rem;color:#c8b0ff;}
+.bubble table{width:100%;border-collapse:collapse;font-size:.74rem;margin:7px 0;}
+.bubble th{background:rgba(87,6,140,.16);color:var(--g2);font-size:.63rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;padding:6px 9px;text-align:left;}
+.bubble td{padding:5px 9px;border-bottom:1px solid var(--bd1);color:var(--tx2);}
+.bubble tr:last-child td{border-bottom:none;}
+.bubble .ig{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0;}
+.bubble .ic{background:var(--s3);border:1px solid var(--bd1);border-radius:var(--r3);padding:6px 9px;}
+.bubble .il{font-size:.56rem;color:var(--tx4);text-transform:uppercase;letter-spacing:.07em;font-weight:700;}
+.bubble .iv{font-size:.77rem;color:var(--tx1);font-weight:600;margin-top:2px;}
+.bubble .flag{font-size:1.3rem;margin-right:5px;vertical-align:middle;}
+.bubble .src{display:inline-flex;align-items:center;gap:4px;background:rgba(87,6,140,.13);
+  border:1px solid rgba(87,6,140,.28);color:#b0a0ff;font-size:.56rem;font-weight:700;
+  padding:2px 8px;border-radius:10px;margin-bottom:7px;text-transform:uppercase;letter-spacing:.06em;}
+.bubble .sr{border:1px solid var(--bd2);border-radius:var(--r3);padding:9px 11px;margin:4px 0;transition:all .18s;}
+.bubble .sr:hover{border-color:rgba(87,6,140,.4);background:rgba(87,6,140,.05);}
+.bubble .sr-t{font-size:.77rem;font-weight:600;color:var(--g2);margin-bottom:3px;}
+.bubble .sr-d{font-size:.71rem;color:var(--tx3);line-height:1.5;}
+.bubble .lr{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px;padding-top:9px;border-top:1px solid var(--bd1);}
+.bubble .lp{display:inline-flex;align-items:center;gap:4px;background:var(--s3);border:1px solid var(--bd2);
+  color:var(--tx3);font-size:.65rem;font-weight:600;padding:3px 10px;border-radius:20px;
+  text-decoration:none;transition:all .18s;white-space:nowrap;border-bottom:none;font-family:var(--font);}
+.bubble .lp:hover{background:rgba(87,6,140,.18);border-color:var(--p3);color:var(--p4);border-bottom:none;}
+.bubble .lp.pri{background:rgba(87,6,140,.18);border-color:var(--p3);color:#c8b0ff;}
+.bubble .lp.pri:hover{background:var(--p2);color:#fff;}
+
+/* RELATED */
+.related{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;padding-left:36px;}
+.rel-chip{background:var(--s3);border:1px solid var(--bd2);color:var(--tx4);font-size:.59rem;
+  font-family:var(--font);padding:2px 9px;border-radius:20px;cursor:pointer;transition:all .18s;}
+.rel-chip:hover{background:rgba(87,6,140,.18);border-color:var(--p3);color:var(--p4);}
+.rel-label{font-size:.56rem;color:var(--tx4);padding-left:36px;margin-top:4px;
+  font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+
+/* TYPING */
+.typing-bub{display:flex;gap:4px;align-items:center;padding:13px 15px;}
+.td{width:6px;height:6px;border-radius:50%;background:var(--tx4);animation:tb 1.3s infinite;}
+.td:nth-child(2){animation-delay:.18s}.td:nth-child(3){animation-delay:.36s}
+@keyframes tb{0%,80%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-5px);opacity:1}}
+.think-lbl{font-size:.6rem;color:var(--tx4);margin-top:3px;padding-left:2px;
+  animation:tpulse 1.5s ease-in-out infinite;}
+@keyframes tpulse{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* ROBOT AVATAR */
+.vri-robot{display:block;overflow:visible;}
+.robot-grp{transform-origin:10px 24px;animation:rFloat 3.5s ease-in-out infinite;}
+.robot-glow{animation:rGlow 2s ease-in-out infinite;}
+@keyframes rFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes rGlow{0%,100%{opacity:.9}50%{opacity:.3}}
+.vri-robot.rb .robot-grp{animation:rBounce .55s ease forwards;}
+@keyframes rBounce{0%{transform:scale(1)}25%{transform:scale(.85) rotate(-10deg)}55%{transform:scale(1.2) rotate(10deg)}80%{transform:scale(.95)}100%{transform:scale(1)}}
+
+/* SCROLL BTN */
+#stb{position:fixed;bottom:85px;right:18px;background:var(--p2);border:1px solid var(--p3);
+  color:#fff;width:34px;height:34px;border-radius:50%;display:none;align-items:center;
+  justify-content:center;cursor:pointer;font-size:.9rem;box-shadow:var(--glow-p);z-index:50;}
+#stb:hover{background:var(--p3);}
+#stb.show{display:flex;}
+
+/* INPUT */
+.input-area{background:var(--s1);border-top:1px solid var(--bd1);padding:10px 16px 13px;flex-shrink:0;}
+.input-box{display:flex;gap:8px;align-items:flex-end;background:var(--s2);border:1px solid var(--bd2);
+  border-radius:var(--r1);padding:9px 11px;transition:border-color .2s,box-shadow .2s;}
+.input-box:focus-within{border-color:rgba(87,6,140,.65);box-shadow:0 0 0 3px rgba(87,6,140,.09);}
+#inp{flex:1;background:none;border:none;outline:none;color:var(--tx1);font-size:.81rem;
+  font-family:var(--font);resize:none;min-height:21px;max-height:120px;line-height:1.55;}
+#inp::placeholder{color:var(--tx4);}
+#snd{background:linear-gradient(135deg,var(--p2),var(--p3));border:none;border-radius:8px;
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;transition:all .2s;box-shadow:0 2px 8px rgba(87,6,140,.3);}
+#snd:hover{filter:brightness(1.15);transform:translateY(-1px);}
+#snd:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none;}
+#snd svg{width:14px;height:14px;fill:#fff;}
+.input-foot{display:flex;justify-content:space-between;align-items:center;margin-top:7px;padding:0 2px;}
+.i-hint{font-size:.58rem;color:var(--tx4);}
+.i-hint kbd{background:var(--s3);border:1px solid var(--bd2);border-radius:3px;padding:1px 4px;font-size:.56rem;}
+.i-right{display:flex;align-items:center;gap:6px;}
+.char-ct{font-size:.56rem;color:var(--tx4);transition:color .2s;}
+.char-ct.warn{color:var(--g2);}.char-ct.over{color:var(--red);}
+#stop-btn{display:none;background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.28);
+  color:#f87171;font-size:.62rem;font-weight:700;font-family:var(--font);padding:2px 10px;
+  border-radius:20px;cursor:pointer;transition:all .2s;}
+#stop-btn:hover{background:rgba(239,68,68,.18);}
+#stop-btn.show{display:inline-flex;align-items:center;gap:4px;}
+.i-btn{background:none;border:1px solid var(--bd1);color:var(--tx4);font-size:.58rem;
+  font-family:var(--font);padding:2px 9px;border-radius:20px;cursor:pointer;transition:all .15s;}
+.i-btn:hover{color:var(--red);border-color:rgba(239,68,68,.28);}
+
+/* FOOTER */
+.app-footer{background:var(--bg);border-top:1px solid var(--bd1);padding:4px 16px;
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ft-left{font-size:.56rem;color:var(--tx4);}
+.ft-left strong{color:var(--tx3);}
+.ft-right{display:flex;align-items:center;gap:8px;}
+.ft-link{font-size:.56rem;color:var(--tx4);text-decoration:none;transition:color .15s;}
+.ft-link:hover{color:var(--g2);}
+
+/* TOAST */
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%) translateY(-8px);
+  background:var(--s3);border:1px solid var(--bd2);color:var(--tx2);font-size:.72rem;
+  font-family:var(--font);padding:6px 14px;border-radius:20px;opacity:0;
+  transition:all .22s;z-index:200;pointer-events:none;box-shadow:var(--shadow);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* EVENT CARD */
+.ev-card{background:var(--s3);border:1px solid rgba(200,151,28,.3);border-radius:var(--r3);
+  padding:11px 13px;margin-bottom:7px;position:relative;overflow:hidden;}
+.ev-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;
+  background:linear-gradient(180deg,var(--g1),var(--g2));}
+.ev-card .ev-title{font-size:.8rem;font-weight:700;color:var(--g2);margin-bottom:3px;}
+.ev-card .ev-desc{font-size:.73rem;color:var(--tx3);line-height:1.6;}
+.ev-card .ev-date{font-size:.65rem;color:var(--tx4);margin-top:5px;}
+
+/* MOBILE */
+@media(max-width:620px){
+  header{padding:0 12px;height:50px;}
+  .stern-badge,.hdr-div{display:none;}
+  .msg{max-width:95%;}
+  .nav-bar.docs{padding:0 6px;}
+  .nav-link{padding:0 7px;font-size:.59rem;}
+  .msgs{padding:12px;}
+  .controls{padding:5px 12px;}
+  .ctrl-lbl{display:none;}
+  .app-footer{padding:3px 12px;}
+  .ft-left{display:none;}
+  .i-hint{display:none;}
+  .input-area{padding:8px 12px 10px;}
+  .w-grid{grid-template-columns:1fr;}
+  .bubble .ig{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<button id="stb" onclick="scrollToBottom()">&#8595;</button>
+
+<div class="app">
+
+<!-- HEADER -->
+<header>
+  <div class="logo-icon">
+    <svg viewBox="0 0 32 32" fill="none">
+      <polyline points="2,24 8,14 14,19 20,9 26,13 30,6" stroke="#f0b429" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="2" cy="24" r="1.4" fill="#f0b429"/><circle cx="8" cy="14" r="1.4" fill="#f0b429"/>
+      <circle cx="14" cy="19" r="1.4" fill="#f0b429"/><circle cx="20" cy="9" r="1.4" fill="#f0b429"/>
+      <circle cx="26" cy="13" r="1.4" fill="#f0b429"/><circle cx="30" cy="6" r="1.4" fill="#f0b429"/>
+    </svg>
+  </div>
+  <div class="logo-text">
+    <div class="t1">V-Lab AI Assistant</div>
+    <div class="t2">Volatility &amp; Risk Institute</div>
+  </div>
+  <div class="hdr-div"></div>
+  <div class="stern-badge">NYU STERN</div>
+  <div class="hdr-space"></div>
+  <button class="events-btn" onclick="quickAsk('Show me latest VRI events and conferences')">&#128197; VRI Events</button>
+  <div class="ai-badge"><div class="ai-dot"></div><span>Groq AI</span></div>
+</header>
+
+<!-- DOCS BAR -->
+<div class="nav-bar docs">
+  <span class="nav-label">Docs</span>
+  <a class="nav-link" href="https://vlab.stern.nyu.edu/docs/volatility" target="_blank" rel="noopener">&#128200; Volatility</a>
+  <a class="nav-link" href="https://vlab.stern.nyu.edu/docs/correlation" target="_blank" rel="noopener">&#128279; Correlation</a>
+  <a class="nav-link" href="https://vlab.stern.nyu.edu/docs/srisk" target="_blank" rel="noopener">&#9888;&#65039; SRISK</a>
+  <a class="nav-link" href="https://vlab.stern.nyu.edu/lrrisk" target="_blank" rel="noopener">&#128201; Long-Run VaR</a>
+  <a class="nav-link" href="https://vlab.stern.nyu.edu/docs/liquidity" target="_blank" rel="noopener">&#128167; Liquidity</a>
+  <a class="nav-link" href="https://vlab.stern.nyu.edu/docs/fixedIncome" target="_blank" rel="noopener">&#127982; Fixed Income</a>
+  <a class="nav-link" href="https://vlab.stern.nyu.edu/docs/climate" target="_blank" rel="noopener">&#127807; Climate</a>
+  <a class="nav-link" href="https://vlab.stern.nyu.edu/docs/covol" target="_blank" rel="noopener">&#127754; COVOL</a>
+  <a class="nav-link" href="https://vlab.stern.nyu.edu/about" target="_blank" rel="noopener">&#8505;&#65039; About</a>
+  <a class="nav-link" href="https://youtu.be/kZaqBJQvar0" target="_blank" rel="noopener">&#9654;&#65039; Tutorial</a>
+</div>
+
+<!-- LIVE DATA BAR -->
+<div class="nav-bar live">
+  <span class="nav-label">Live&nbsp;Data</span>
+  <a class="nav-link live-link" href="https://vlab.stern.nyu.edu" target="_blank" rel="noopener">&#128202; V-Lab</a>
+  <a class="nav-link live-link" href="https://vlab.stern.nyu.edu/srisk" target="_blank" rel="noopener">&#9888;&#65039; SRISK</a>
+  <a class="nav-link live-link" href="https://vlab.stern.nyu.edu/liquidity" target="_blank" rel="noopener">&#128167; Liquidity</a>
+  <a class="nav-link live-link" href="https://vlab.stern.nyu.edu/climate" target="_blank" rel="noopener">&#127807; Climate</a>
+  <a class="nav-link live-link" href="https://vlab.stern.nyu.edu/docs" target="_blank" rel="noopener">&#128196; All Docs</a>
+  <a class="nav-link live-link" href="https://vlab.stern.nyu.edu/sendComments" target="_blank" rel="noopener">&#9993;&#65039; Contact</a>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="ctrl-grp">
+    <span class="ctrl-lbl">&#127757; Country</span>
+    <select class="sel" onchange="handleCountry(this)">
+      <option value="">Select a country...</option>
+      <optgroup label="Americas"><option>United States</option><option>Canada</option><option>Brazil</option><option>Mexico</option><option>Argentina</option><option>Chile</option><option>Colombia</option></optgroup>
+      <optgroup label="Europe"><option>United Kingdom</option><option>Germany</option><option>France</option><option>Italy</option><option>Spain</option><option>Netherlands</option><option>Switzerland</option><option>Sweden</option><option>Norway</option><option>Poland</option><option>Russia</option><option>Ukraine</option><option>Turkey</option></optgroup>
+      <optgroup label="Asia Pacific"><option>China</option><option>Japan</option><option>India</option><option>South Korea</option><option>Australia</option><option>Indonesia</option><option>Singapore</option><option>Taiwan</option><option>Vietnam</option><option>Thailand</option><option>Malaysia</option><option>Pakistan</option><option>Bangladesh</option></optgroup>
+      <optgroup label="Middle East &amp; Africa"><option>United Arab Emirates</option><option>Saudi Arabia</option><option>Israel</option><option>Iran</option><option>Egypt</option><option>South Africa</option><option>Nigeria</option><option>Kenya</option><option>Qatar</option></optgroup>
+    </select>
+  </div>
+  <div class="ctrl-div"></div>
+  <div class="ctrl-grp">
+    <span class="ctrl-lbl">&#128202; Analysis</span>
+    <select class="sel" onchange="handleAnalysis(this)">
+      <option value="">Select analysis...</option>
+      <optgroup label="V-Lab Tools">
+        <option value="How does GARCH volatility analysis work?">Volatility (GARCH)</option>
+        <option value="Explain SRISK systemic risk analysis in detail">Systemic Risk (SRISK)</option>
+        <option value="What is ILLIQ liquidity analysis?">Liquidity (ILLIQ)</option>
+        <option value="What is Long-Run VaR?">Long-Run VaR</option>
+        <option value="What is correlation analysis and DCC models?">Correlation</option>
+        <option value="Explain fixed income treasury rate forecasting">Fixed Income</option>
+        <option value="Tell me about Climate Risk CRISK analysis">Climate Risk (CRISK)</option>
+        <option value="What is the COVOL common volatility index?">COVOL Index</option>
+      </optgroup>
+      <optgroup label="Key Metrics">
+        <option value="What is LRMES marginal expected shortfall?">LRMES</option>
+        <option value="What is LVG leverage in SRISK?">LVG Leverage</option>
+        <option value="Explain GJR-GARCH vs GARCH differences">GJR-GARCH vs GARCH</option>
+        <option value="What are historical financial crisis periods on V-Lab?">Historical Crises</option>
+      </optgroup>
+      <optgroup label="About VRI">
+        <option value="Who is Robert Engle and what is VRI?">About Engle &amp; VRI</option>
+        <option value="Show me latest VRI events">VRI Events</option>
+      </optgroup>
+    </select>
+  </div>
+</div>
+
+<!-- CHIPS -->
+<div class="chips-wrap">
+  <button class="sarr" onclick="document.getElementById('chips').scrollLeft-=200">&#8249;</button>
+  <div class="chips" id="chips">
+    <button class="chip" onclick="quickAsk('What is V-Lab and all its tools?')">V-Lab Overview</button>
+    <button class="chip" onclick="quickAsk('Explain SRISK systemic risk in detail')">&#9888;&#65039; SRISK</button>
+    <button class="chip" onclick="quickAsk('How does GARCH volatility analysis work?')">&#128200; GARCH</button>
+    <button class="chip" onclick="quickAsk('Tell me about Climate Risk CRISK')">&#127807; Climate</button>
+    <button class="chip" onclick="quickAsk('What is ILLIQ liquidity analysis?')">&#128167; Liquidity</button>
+    <button class="chip" onclick="quickAsk('What is the COVOL index?')">&#127754; COVOL</button>
+    <button class="chip" onclick="quickAsk('Who is Robert Engle and what is VRI?')">About VRI</button>
+    <button class="chip" onclick="quickAsk('What are SRISK trends in 2025 and 2026?')">2026 Trends</button>
+    <button class="chip" onclick="quickAsk('United States')">&#127482;&#127480; USA</button>
+    <button class="chip" onclick="quickAsk('China')">&#127464;&#127475; China</button>
+    <button class="chip" onclick="quickAsk('Russia')">&#127479;&#127482; Russia</button>
+    <button class="chip" onclick="quickAsk('Japan')">&#127471;&#127477; Japan</button>
+    <button class="chip" onclick="quickAsk('Tell me a joke')">&#128514; Joke</button>
+  </div>
+  <button class="sarr" onclick="document.getElementById('chips').scrollLeft+=200">&#8250;</button>
+</div>
+
+<!-- MESSAGES -->
+<div class="msgs" id="msgs">
+  <div class="welcome" id="welcome">
+    <div class="w-head">
+      <div class="w-avatar" onclick="bounceAvatar(this)" title="Click me!">&#129302;</div>
+      <div class="w-head-text">
+        <h2>V-Lab AI Assistant</h2>
+        <p>Powered by Claude AI &mdash; ask me anything about V-Lab, financial risk, or any topic at all.</p>
+      </div>
+    </div>
+    <div class="w-stats">
+      <div class="w-stat"><div class="val">8</div><div class="lbl">Risk Tools</div></div>
+      <div class="w-stat"><div class="val">195</div><div class="lbl">Countries</div></div>
+      <div class="w-stat"><div class="val">26K+</div><div class="lbl">Assets</div></div>
+      <div class="w-stat"><div class="val">Free</div><div class="lbl">Access</div></div>
+    </div>
+    <div class="w-grid">
+      <div class="w-card">
+        <h4>Risk Analysis</h4>
+        <button class="w-link" onclick="quickAsk('How does GARCH volatility analysis work?')"><span class="w-dot"></span>Volatility (GARCH)</button>
+        <button class="w-link" onclick="quickAsk('Explain SRISK systemic risk in detail')"><span class="w-dot"></span>Systemic Risk (SRISK)</button>
+        <button class="w-link" onclick="quickAsk('What is ILLIQ liquidity analysis?')"><span class="w-dot"></span>Liquidity (ILLIQ)</button>
+        <button class="w-link" onclick="quickAsk('Tell me about Climate Risk CRISK')"><span class="w-dot"></span>Climate Risk (CRISK)</button>
+        <button class="w-link" onclick="quickAsk('What is the COVOL index?')"><span class="w-dot"></span>COVOL Index</button>
+      </div>
+      <div class="w-card">
+        <h4>Quick Links</h4>
+        <a class="w-link" href="https://vlab.stern.nyu.edu" target="_blank" rel="noopener"><span class="w-dot"></span>V-Lab Platform</a>
+        <a class="w-link" href="https://vlab.stern.nyu.edu/srisk" target="_blank" rel="noopener"><span class="w-dot"></span>SRISK Dashboard</a>
+        <a class="w-link" href="https://vlab.stern.nyu.edu/liquidity" target="_blank" rel="noopener"><span class="w-dot"></span>Liquidity Dashboard</a>
+        <a class="w-link" href="https://vlab.stern.nyu.edu/climate" target="_blank" rel="noopener"><span class="w-dot"></span>Climate Dashboard</a>
+        <a class="w-link" href="https://vlab.stern.nyu.edu/about" target="_blank" rel="noopener"><span class="w-dot"></span>About V-Lab</a>
+      </div>
+    </div>
+    <div class="w-pills">
+      <button class="w-pill" onclick="quickAsk('What are SRISK trends in 2025 and 2026?')">2026 SRISK trends</button>
+      <button class="w-pill" onclick="quickAsk('Russia systemic risk and volatility analysis')">Russia risk data</button>
+      <button class="w-pill" onclick="quickAsk('Show me latest VRI events')">VRI Events</button>
+      <button class="w-pill" onclick="quickAsk('Explain GJR-GARCH vs GARCH differences')">GARCH vs GJR-GARCH</button>
+      <button class="w-pill" onclick="quickAsk('Tell me a finance joke')">Finance joke</button>
+    </div>
+  </div>
+</div>
+
+<!-- INPUT -->
+<div class="input-area">
+  <div class="input-box">
+    <textarea id="inp" rows="1" maxlength="3000"
+      placeholder="Ask anything — V-Lab tools, country risk, weather, jokes, finance trends..."
+      onkeydown="handleKey(event)" oninput="onType(this)" aria-label="Message"></textarea>
+    <button id="snd" onclick="send()" aria-label="Send">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <div class="input-foot">
+    <span class="i-hint"><kbd>Enter</kbd> send &nbsp;&middot;&nbsp; <kbd>Shift+Enter</kbd> new line</span>
+    <div class="i-right">
+      <span class="char-ct" id="char-ct">0/3000</span>
+      <button id="stop-btn" onclick="stopGen()">&#9632; Stop</button>
+      <button class="i-btn" onclick="clearChat()">Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="app-footer">
+  <span class="ft-left">Powered by <strong>Groq / Llama 3</strong> &nbsp;&middot;&nbsp; <strong>NYU Stern VRI</strong></span>
+  <div class="ft-right">
+    <a class="ft-link" href="https://vlab.stern.nyu.edu" target="_blank" rel="noopener">V-Lab</a>
+    <span style="color:var(--tx4);font-size:.56rem">&middot;</span>
+    <a class="ft-link" href="https://vlab.stern.nyu.edu/about" target="_blank" rel="noopener">About</a>
+    <span style="color:var(--tx4);font-size:.56rem">&middot;</span>
+    <a class="ft-link" href="https://vlab.stern.nyu.edu/sendComments" target="_blank" rel="noopener">Contact</a>
+  </div>
+</div>
+
+</div><!-- /.app -->
+
+<script>
+"use strict";
+
+// ── DOM ──
+var msgs  = document.getElementById("msgs");
+var inp   = document.getElementById("inp");
+var stb   = document.getElementById("stb");
+var busy  = false;
+var ctrl  = null;
+
+// ── GROQ API (Llama 3.3 70B — Free) ──
+var GROQ_KEY      = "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";
+var GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+var GROQ_MODEL    = "llama-3.3-70b-versatile";
+
+var chatHistory = [];
+
+function buildSystemPrompt() {
+  var date = new Date().toLocaleDateString("en-US", {weekday:"long", year:"numeric", month:"long", day:"numeric"});
+  return "You are the official AI assistant for NYU Stern V-Lab (Volatility Laboratory) and the Volatility & Risk Institute (VRI). Today is " + date + ".\n\nYou MUST answer EVERY question the user asks — finance, weather, jokes, sports, history, coding, advice, recipes, anything. Never refuse or say you cannot help.\n\nV-LAB EXPERT KNOWLEDGE:\n- 8 tools: Volatility (GARCH/GJR-GARCH), Correlation (DCC), SRISK (Systemic Risk), Long-Run VaR, Liquidity (ILLIQ), Fixed Income, Climate Risk (CRISK), COVOL\n- SRISK = expected capital shortfall if markets fall 40% over 6 months. Formula: SRISK = k*Debt - (1-k)*(1-LRMES)*Equity. Top US institutions 2025: Citigroup ~$107B (#1), Bank of America ~$58B (#2)\n- GARCH invented by Robert Engle (2003 Nobel Prize). GJR-GARCH adds asymmetric leverage effect (negative shocks cause more volatility than positive shocks)\n- ILLIQ = Amihud illiquidity measure. Covers 26,000+ assets, 31 countries, 11 GICS sectors\n- CRISK = climate extension of SRISK, measuring stranded asset risk and energy transition exposure\n- COVOL = common volatility shock index across all asset classes (broader than VIX which is equity-only)\n- LRMES = Long-Run Marginal Expected Shortfall = expected equity loss if broad market falls 40% over 6 months\n- LVG = Total Assets / Market Equity (leverage ratio)\n- All data free at vlab.stern.nyu.edu\n- VRI: NYU Stern, Prof. Robert Engle (director/Nobel laureate), team: Rob Capellini, Brian Reis, Gianluca DeNard, Susana Campos-Martins, Diane Pierret\n- 7th Annual VRI Conference: April 25, 2025 — AI and Risk Management\n- Historical crises on V-Lab: Black Monday 1987, LTCM 1998, Dot-com 2000-02, GFC 2008-09, European Debt Crisis 2010-12, COVID-19 Mar 2020, SVB/Credit Suisse Mar 2023\n- Key URLs: vlab.stern.nyu.edu | /srisk | /liquidity | /climate | /lrrisk | /docs | /about | /sendComments\n\nBEHAVIOUR RULES:\n1. Answer EVERYTHING — jokes, weather, sports, cooking, philosophy, coding, dating advice, anything the user asks.\n2. Weather questions: You cannot fetch live weather data. Give your best answer: acknowledge you cannot get real-time data, describe the typical seasonal climate for that location at this time of year, and suggest checking weather.com or AccuWeather for current conditions.\n3. Live market data / 2025-2026 trends: Reason analytically and deeply from your training knowledge. State that your knowledge has a cutoff and link to vlab.stern.nyu.edu for the most current live data.\n4. Jokes: Tell actual funny jokes with setup and punchline. Be witty.\n5. Country financial risk: Give thorough analysis of that country financial risk profile, historical SRISK exposure, volatility patterns, economic context, and relevant V-Lab links.\n6. Personality: Be warm, smart, direct, and a little witty. Like a knowledgeable friend who also happens to be a quant finance expert.\n\nHTML FORMAT RULES (CRITICAL — always follow these):\nALWAYS respond in clean HTML. NEVER use markdown (no **, no ##, no - for bullets, no backtick code blocks).\nUse these HTML tags:\n- Main title: <h3>title</h3>\n- Subtitle: <h4>subtitle</h4>\n- Bullet list: <ul><li>item</li></ul>\n- Numbered list: <ol><li>item</li></ol>\n- Bold: <strong>text</strong>\n- Italic: <em>text</em>\n- Paragraph: <p>text</p>\n- Inline code: <code>text</code>\n- Table: <table><tr><th>head</th></tr><tr><td>cell</td></tr></table>\n- Links: <a href=\"URL\" target=\"_blank\" rel=\"noopener\">label</a>\n- Link button row: <div class=\"lr\"><a class=\"lp pri\" href=\"URL\" target=\"_blank\" rel=\"noopener\">Primary</a><a class=\"lp\" href=\"URL\" target=\"_blank\" rel=\"noopener\">Secondary</a></div>\n- Info grid: <div class=\"ig\"><div class=\"ic\"><div class=\"il\">Label</div><div class=\"iv\">Value</div></div></div>\n- Source badge: <div class=\"src\">SOURCE NAME</div>\nAlways include relevant V-Lab links at the end of responses about V-Lab topics.";
+}
+
+async function callGroq(userMsg, signal) {
+  chatHistory.push({role:"user", content:userMsg});
+  // Keep last 20 turns for context
+  var messages = chatHistory.slice(-20);
+  var res;
+  try {
+    res = await fetch(GROQ_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + GROQ_KEY
+      },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        messages: [{role:"system", content:buildSystemPrompt()}].concat(messages),
+        max_tokens: 1500,
+        temperature: 0.75
+      }),
+      signal: signal
+    });
+  } catch(fetchErr) {
+    if (fetchErr.name === "AbortError") throw fetchErr;
+    throw new Error("Network error — check your internet connection.");
+  }
+  if (!res.ok) {
+    var errData = await res.json().catch(function(){return {};});
+    var errMsg = (errData.error && errData.error.message) || ("HTTP " + res.status);
+    if (res.status === 429) throw new Error("RATE_LIMIT");
+    if (res.status === 401) throw new Error("AUTH_ERROR");
+    throw new Error(errMsg);
+  }
+  var data = await res.json();
+  var reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!reply) throw new Error("Empty response from Groq");
+  chatHistory.push({role:"assistant", content:reply});
+  if (chatHistory.length > 40) chatHistory.splice(0,2);
+  return reply;
+}
+// ── COUNTRY DATA ──
+var ALIAS_MAP = {
+  "united states":"United States","usa":"United States","america":"United States","american":"United States",
+  "united kingdom":"United Kingdom","uk":"United Kingdom","britain":"United Kingdom","england":"United Kingdom","british":"United Kingdom",
+  "united arab emirates":"United Arab Emirates","uae":"United Arab Emirates","emirates":"United Arab Emirates",
+  "russian federation":"Russia","russia":"Russia","russian":"Russia",
+  "south korea":"South Korea","north korea":"North Korea",
+  "saudi arabia":"Saudi Arabia","saudi":"Saudi Arabia","ksa":"Saudi Arabia",
+  "south africa":"South Africa","new zealand":"New Zealand","sri lanka":"Sri Lanka",
+  "czech republic":"Czech Republic","czechia":"Czech Republic",
+  "china":"China","chinese":"China","india":"India","indian":"India",
+  "japan":"Japan","japanese":"Japan","germany":"Germany","german":"Germany",
+  "france":"France","french":"France","italy":"Italy","italian":"Italy",
+  "brazil":"Brazil","canadian":"Canada","australia":"Australia","australian":"Australia",
+  "korea":"South Korea","korean":"South Korea","turkey":"Turkey","turkish":"Turkey",
+  "mexico":"Mexico","pakistan":"Pakistan","iran":"Iran","egypt":"Egypt",
+  "nigeria":"Nigeria","netherlands":"Netherlands","holland":"Netherlands","dutch":"Netherlands",
+  "switzerland":"Switzerland","swiss":"Switzerland","spain":"Spain","spanish":"Spain",
+  "sweden":"Sweden","norway":"Norway","norwegian":"Norway","denmark":"Denmark","danish":"Denmark",
+  "finland":"Finland","singapore":"Singapore","taiwan":"Taiwan","israel":"Israel","israeli":"Israel",
+  "ukraine":"Ukraine","ukrainian":"Ukraine","greece":"Greece","greek":"Greece",
+  "portugal":"Portugal","myanmar":"Myanmar","burma":"Myanmar",
+  "iraq":"Iraq","afghanistan":"Afghanistan","morocco":"Morocco","algeria":"Algeria",
+  "kenya":"Kenya","ethiopia":"Ethiopia","ghana":"Ghana","bangladesh":"Bangladesh",
+  "vietnam":"Vietnam","thailand":"Thailand","thai":"Thailand","malaysia":"Malaysia",
+  "philippines":"Philippines","colombia":"Colombia","chile":"Chile","peru":"Peru","argentina":"Argentina",
+  "poland":"Poland","indonesia":"Indonesia","belgium":"Belgium","austria":"Austria",
+  "qatar":"Qatar","kuwait":"Kuwait","bahrain":"Bahrain","oman":"Oman",
+  "jordan":"Jordan","lebanon":"Lebanon","syria":"Syria","venezuela":"Venezuela",
+  "kazakhstan":"Kazakhstan","uzbekistan":"Uzbekistan"
+};
+
+var ALL_COUNTRIES = ["Afghanistan","Albania","Algeria","Andorra","Angola","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahrain","Bangladesh","Belgium","Bolivia","Bosnia and Herzegovina","Brazil","Bulgaria","Burkina Faso","Cambodia","Cameroon","Canada","Chile","China","Colombia","Congo","Costa Rica","Croatia","Cuba","Czech Republic","Denmark","Ecuador","Egypt","Estonia","Ethiopia","Finland","France","Georgia","Germany","Ghana","Greece","Guatemala","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Libya","Lithuania","Luxembourg","Malaysia","Mali","Malta","Mexico","Moldova","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Nepal","Netherlands","New Zealand","Nicaragua","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palestine","Panama","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saudi Arabia","Senegal","Serbia","Singapore","Slovakia","Slovenia","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Tunisia","Turkey","Turkmenistan","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay","Uzbekistan","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
+
+function detectCountry(input) {
+  var lower = input.toLowerCase().replace(/[?!.,;:'"]/g,"").trim();
+  var aliases = Object.keys(ALIAS_MAP).sort(function(a,b){return b.length-a.length;});
+  for (var i=0;i<aliases.length;i++) {
+    var a = aliases[i];
+    try {
+      var re = new RegExp("(?<![a-z])" + a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "(?![a-z])","i");
+      if (re.test(lower)) return ALIAS_MAP[a];
+    } catch(e) { if (lower === a) return ALIAS_MAP[a]; }
+  }
+  for (var j=0;j<ALL_COUNTRIES.length;j++) {
+    var c = ALL_COUNTRIES[j];
+    try {
+      var re2 = new RegExp("(?<![a-z])" + c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "(?![a-z])","i");
+      if (re2.test(lower)) return c;
+    } catch(e2) { if (lower===c.toLowerCase()) return c; }
+  }
+  return null;
+}
+
+function isSimpleCountryLookup(input) {
+  var lower = input.toLowerCase().replace(/[?!.,;:'"]/g,"").trim();
+  var financial = ["srisk","garch","volatility","risk","illiq","crisk","covol","var","correlation","liquidity","climate","capital","gdp","inflation","interest","stock","market","trend","2024","2025","2026","analysis","data","forecast","latest","current","compare","what","how","why","explain","tell","show","give","about"];
+  for (var i=0;i<financial.length;i++) { if (lower.indexOf(financial[i]) !== -1) return false; }
+  return lower.split(/\s+/).length <= 3;
+}
+
+async function fetchCountry(name) {
+  try {
+    var d = null;
+    var r1 = await fetch("https://restcountries.com/v3.1/name/" + encodeURIComponent(name) + "?fullText=true");
+    if (r1.ok) { var j1 = await r1.json(); if (Array.isArray(j1) && j1.length) d = j1[0]; }
+    if (!d) {
+      var r2 = await fetch("https://restcountries.com/v3.1/name/" + encodeURIComponent(name));
+      if (r2.ok) {
+        var j2 = await r2.json(); var lo = name.toLowerCase().trim();
+        if (Array.isArray(j2) && j2.length) {
+          d = j2.find(function(c){return c.name.common.toLowerCase()===lo;})
+           || j2.find(function(c){return c.name.official.toLowerCase()===lo;})
+           || (j2.length===1 ? j2[0] : null);
+        }
+      }
+    }
+    if (!d) return null;
+    var wr = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(d.name.common));
+    var wd = wr.ok ? await wr.json() : null;
+    var flag = (d.flags && d.flags.emoji) ? d.flags.emoji : "";
+    var cname = d.name.common;
+    var cap = (d.capital && d.capital[0]) ? d.capital[0] : "N/A";
+    var pop = d.population ? Number(d.population).toLocaleString() : "N/A";
+    var reg = d.region || "N/A";
+    var sub = d.subregion || "";
+    var area = d.area ? Number(d.area).toLocaleString() + " km\u00b2" : "N/A";
+    var curr = (d.currencies && typeof d.currencies === "object") ? Object.values(d.currencies).map(function(x){return x.name+(x.symbol?" ("+x.symbol+")":"");}).join(", ") : "N/A";
+    var lang = (d.languages && typeof d.languages === "object") ? Object.values(d.languages).join(", ") : "N/A";
+    var tz = (d.timezones && d.timezones[0]) ? d.timezones[0] : "N/A";
+    var wiki = (wd && wd.extract) ? wd.extract.split(". ").slice(0,2).join(". ") + "." : "";
+    return "<h3>" + (flag ? '<span class="flag">' + flag + "</span>" : "") + cname + "</h3>"
+      + (wiki ? '<p style="color:var(--tx3);font-size:.79rem;line-height:1.65;margin-bottom:10px">' + wiki + "</p>" : "")
+      + '<div class="ig">'
+      + '<div class="ic"><div class="il">Capital</div><div class="iv">' + cap + "</div></div>"
+      + '<div class="ic"><div class="il">Region</div><div class="iv">' + reg + (sub ? " &middot; " + sub : "") + "</div></div>"
+      + '<div class="ic"><div class="il">Population</div><div class="iv">' + pop + "</div></div>"
+      + '<div class="ic"><div class="il">Area</div><div class="iv">' + area + "</div></div>"
+      + '<div class="ic"><div class="il">Currency</div><div class="iv">' + curr + "</div></div>"
+      + '<div class="ic"><div class="il">Languages</div><div class="iv">' + lang + "</div></div>"
+      + '<div class="ic"><div class="il">Timezone</div><div class="iv">' + tz + "</div></div>"
+      + "</div>"
+      + "<h4>V-Lab Risk Data for " + cname + "</h4>"
+      + '<div class="lr">'
+      + '<a class="lp pri" href="https://vlab.stern.nyu.edu/srisk" target="_blank" rel="noopener">&#9888;&#65039; SRISK &mdash; ' + cname + "</a>"
+      + '<a class="lp" href="https://vlab.stern.nyu.edu/climate" target="_blank" rel="noopener">&#127807; Climate Risk</a>'
+      + '<a class="lp" href="https://vlab.stern.nyu.edu/liquidity" target="_blank" rel="noopener">&#128167; Liquidity</a>'
+      + '<a class="lp" href="https://vlab.stern.nyu.edu" target="_blank" rel="noopener">&#128200; Volatility</a>'
+      + "</div>"
+      + '<p style="font-size:.7rem;color:var(--tx4);margin-top:8px">Ask me anything about ' + cname + "'s financial risk profile, SRISK exposure, or volatility characteristics for a detailed analysis.</p>";
+  } catch(e) { return null; }
+}
+
+// ── EVENTS ──
+function getEvents() {
+  return "<h3>VRI Events &amp; Conferences</h3>"
+    + '<div class="src">Official NYU Stern VRI</div>'
+    + '<div class="ev-card">'
+    + '<div class="ev-title">7th Annual VRI Conference</div>'
+    + '<div class="ev-desc"><strong>Artificial Intelligence and Risk Management</strong><br>Researchers, policymakers &amp; industry experts explore how AI transforms financial risk analysis and systemic stability.</div>'
+    + '<div class="ev-date">&#128198; Friday, April 25, 2025 &nbsp;&middot;&nbsp; NYU Stern, New York City</div>'
+    + "</div>"
+    + "<h4>Past Conference Themes</h4>"
+    + "<table><tr><th>Year</th><th>Theme</th></tr>"
+    + "<tr><td>2025</td><td>Artificial Intelligence &amp; Risk Management</td></tr>"
+    + "<tr><td>2024</td><td>Climate Risk &amp; Financial Stability</td></tr>"
+    + "<tr><td>2023</td><td>Systemic Risk in a Post-Pandemic World</td></tr>"
+    + "<tr><td>2022</td><td>Inflation, Interest Rates &amp; Risk</td></tr>"
+    + "<tr><td>2021</td><td>Risk Management After COVID-19</td></tr>"
+    + "</table>"
+    + '<div class="lr">'
+    + '<a class="lp pri" href="https://www.stern.nyu.edu/experience-stern/about/departments-centers-initiatives/centers-of-research/volatility-and-risk-institute/events" target="_blank" rel="noopener">All VRI Events</a>'
+    + '<a class="lp" href="https://www.stern.nyu.edu/experience-stern/about/departments-centers-initiatives/centers-of-research/volatility-and-risk-institute" target="_blank" rel="noopener">VRI Homepage</a>'
+    + '<a class="lp" href="https://vlab.stern.nyu.edu/sendComments" target="_blank" rel="noopener">Contact VRI</a>'
+    + "</div>";
+}
+
+// ── ROUTER ──
+async function getResponse(input, signal) {
+  var lower = input.toLowerCase().replace(/[?!.,;:'"]/g,"").trim();
+
+  // Events
+  var evWords = ["event","events","conference","seminar","workshop","lecture","upcoming","schedule","forum","summit","webinar","qfe"];
+  if (evWords.some(function(w){return lower.indexOf(w)!==-1;})) return getEvents();
+
+  // Simple country lookup (just country name, no finance question)
+  var country = detectCountry(input);
+  if (country && isSimpleCountryLookup(input)) {
+    var card = await fetchCountry(country);
+    if (card) return card;
+  }
+
+  // Everything else — Claude AI
+  return await callGroq(input, signal);
+}
+
+// ── MD TO HTML ──
+function mdToHtml(text) {
+  if (!text) return "<p>No response.</p>";
+  // If already has significant HTML, return as-is
+  if ((text.match(/<(h[1-4]|ul|ol|table|div|p)\b/g) || []).length >= 2) return text;
+  // Convert markdown
+  var html = text
+    .replace(/^#{4}\s+(.+)$/gm, "<h4>$1</h4>")
+    .replace(/^#{3}\s+(.+)$/gm, "<h4>$1</h4>")
+    .replace(/^#{2}\s+(.+)$/gm, "<h3>$1</h3>")
+    .replace(/^#{1}\s+(.+)$/gm, "<h3>$1</h3>")
+    .replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  html = html.replace(/^[\t ]*[-*\u2022]\s+(.+)$/gm, "<li>$1</li>");
+  html = html.replace(/(<li>[\s\S]*?<\/li>)(?!\s*<li>)/g, function(m){return "<ul>"+m+"</ul>";});
+  html = html.replace(/<\/ul>\s*<ul>/g, "");
+  html = html.replace(/^\d+\.\s+(.+)$/gm, "<li>$1</li>");
+  var lines = html.split("\n"), out = [];
+  for (var i=0;i<lines.length;i++) {
+    var l = lines[i].trim();
+    if (!l) { out.push(""); continue; }
+    if (/^<[a-zA-Z\/]/.test(l)) { out.push(l); continue; }
+    out.push("<p>" + l + "</p>");
+  }
+  return out.join("\n").replace(/<p><\/p>/g,"").replace(/<p>(<[uo]l>)/g,"$1").replace(/(<\/[uo]l>)<\/p>/g,"$1");
+}
+
+// ── UI ──
+msgs.addEventListener("scroll", function(){
+  var atBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 60;
+  stb.classList.toggle("show", !atBottom && msgs.scrollHeight > msgs.clientHeight + 100);
+});
+
+function scrollToBottom() { msgs.scrollTo({top:msgs.scrollHeight, behavior:"smooth"}); }
+function resize(el) { el.style.height="auto"; el.style.height=Math.min(el.scrollHeight,120)+"px"; }
+function onType(el) {
+  resize(el);
+  var len = el.value.length;
+  var cc = document.getElementById("char-ct");
+  cc.textContent = len + "/3000";
+  cc.className = "char-ct" + (len > 2700 ? " over" : len > 2000 ? " warn" : "");
+}
+function handleKey(e) { if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();} }
+function quickAsk(t) { inp.value=t; resize(inp); onType(inp); send(); }
+function stopGen() { if(ctrl) ctrl.abort(); }
+function setStop(s) { var b=document.getElementById("stop-btn"); if(b){if(s)b.classList.add("show");else b.classList.remove("show");} }
+
+var BOT_SVG = '<svg class="vri-robot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 24" width="20" height="20"><line x1="10" y1="1.5" x2="10" y2="5" stroke="#f0b429" stroke-width="1.2" stroke-linecap="round"/><circle cx="10" cy="1" r="1.2" fill="#f0b429"/><g class="robot-grp"><rect x="2" y="5" width="16" height="11" rx="3" fill="#57068c" stroke="#c8971c" stroke-width=".7"/><circle cx="7.5" cy="10" r="2.3" fill="#ffd166"/><circle cx="12.5" cy="10" r="2.3" fill="#ffd166"/><circle cx="7.5" cy="10" r="1.1" fill="#2a0245"/><circle cx="12.5" cy="10" r="1.1" fill="#2a0245"/><circle cx="8.1" cy="9.3" r=".5" fill="#fff" opacity=".7"/><circle cx="13.1" cy="9.3" r=".5" fill="#fff" opacity=".7"/><path d="M7 13.2 Q10 15 13 13.2" stroke="#f0b429" stroke-width="1.1" fill="none" stroke-linecap="round"/><rect x="3.5" y="17" width="13" height="6" rx="2" fill="#3a0560" stroke="#c8971c" stroke-width=".5"/><circle cx="8" cy="20" r="1.3" fill="#7209b7"/><circle cx="8" cy="20" r=".6" fill="#f0b429" class="robot-glow"/><circle cx="12" cy="20" r="1.3" fill="#7209b7"/><circle cx="12" cy="20" r=".6" fill="#9d4edd"/></g></svg>';
+
+function bounceAvatar(el) {
+  var svg = el.querySelector(".vri-robot") || el;
+  svg.classList.remove("rb"); void svg.offsetWidth; svg.classList.add("rb");
+  setTimeout(function(){svg.classList.remove("rb");}, 600);
+}
+
+function showToast(msg, type) {
+  var t = document.getElementById("toast"); if(!t) return;
+  t.textContent = msg; t.className = "toast show";
+  t.style.borderColor = type==="error" ? "rgba(239,68,68,.4)" : type==="success" ? "rgba(34,197,94,.3)" : "";
+  clearTimeout(t._t); t._t = setTimeout(function(){t.classList.remove("show");}, 2500);
+}
+
+function getTime() { return new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}); }
+
+function appendMsg(role, html, isErr) {
+  var wrap = document.createElement("div"); wrap.className = "msg " + role;
+  var av = document.createElement("div"); av.className = "msg-av";
+  if (role === "user") {
+    av.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>';
+  } else {
+    av.innerHTML = BOT_SVG; av.onclick = function(){bounceAvatar(av);};
+  }
+  var body = document.createElement("div"); body.className = "msg-body";
+  var meta = document.createElement("div"); meta.className = "msg-meta";
+  var nm = document.createElement("span"); nm.className = "msg-name"; nm.textContent = role==="user" ? "You" : "V-Lab Assistant";
+  var tm = document.createElement("span"); tm.className = "msg-time"; tm.textContent = getTime();
+  meta.appendChild(nm); meta.appendChild(tm);
+  var bub = document.createElement("div"); bub.className = "bubble" + (isErr ? " err" : "");
+  bub.innerHTML = html;
+  body.appendChild(meta); body.appendChild(bub);
+  if (role === "bot") {
+    var acts = document.createElement("div"); acts.className = "msg-actions";
+    var cp = document.createElement("button"); cp.className = "act-btn"; cp.textContent = "Copy";
+    cp.onclick = function(){
+      var t = bub.innerText;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(t).then(function(){cp.classList.add("copied");cp.textContent="Copied";showToast("Copied","success");setTimeout(function(){cp.classList.remove("copied");cp.textContent="Copy";},2000);});
+      } else {
+        var ta = document.createElement("textarea"); ta.value=t; ta.style.cssText="position:fixed;top:-9999px;opacity:0;";
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        try{document.execCommand("copy");cp.textContent="Copied";showToast("Copied","success");setTimeout(function(){cp.textContent="Copy";},2000);}catch(e){}
+        document.body.removeChild(ta);
+      }
+    };
+    acts.appendChild(cp);
+    if (isErr) {
+      var rt = document.createElement("button"); rt.className = "act-btn"; rt.textContent = "Retry";
+      rt.onclick = function(){
+        wrap.remove();
+        var last = Array.from(msgs.querySelectorAll(".msg.user")).pop();
+        if (last) { var q = last.querySelector(".bubble"); if(q&&q.innerText) quickAsk(q.innerText); }
+      };
+      acts.appendChild(rt);
+    }
+    body.appendChild(acts);
+  }
+  wrap.appendChild(av); wrap.appendChild(body);
+  msgs.appendChild(wrap); scrollToBottom();
+  return wrap;
+}
+
+function showTyping() {
+  var wrap = document.createElement("div"); wrap.className = "msg bot"; wrap.id = "typing";
+  var av = document.createElement("div"); av.className = "msg-av"; av.innerHTML = BOT_SVG;
+  var body = document.createElement("div"); body.className = "msg-body";
+  var bub = document.createElement("div"); bub.className = "bubble typing-bub";
+  for (var i=0;i<3;i++){var d=document.createElement("div");d.className="td";bub.appendChild(d);}
+  var lbl = document.createElement("div"); lbl.className = "think-lbl"; lbl.textContent = "Thinking...";
+  body.appendChild(bub); body.appendChild(lbl);
+  wrap.appendChild(av); wrap.appendChild(body);
+  msgs.appendChild(wrap); scrollToBottom();
+}
+function hideTyping() { var e=document.getElementById("typing"); if(e) e.remove(); }
+
+async function send() {
+  var text = inp.value.trim();
+  if (!text || busy) return;
+  if (text.length > 3000) { showToast("Message too long","error"); return; }
+  inp.value = ""; inp.style.height = "auto";
+  var cc = document.getElementById("char-ct"); if(cc){cc.textContent="0/3000";cc.className="char-ct";}
+  busy = true;
+  document.getElementById("snd").disabled = true;
+  setStop(true);
+  appendMsg("user", text.replace(/</g,"&lt;").replace(/>/g,"&gt;"), false);
+  showTyping();
+  ctrl = new AbortController();
+  try {
+    var html = await getResponse(text, ctrl.signal);
+    hideTyping();
+    appendMsg("bot", mdToHtml(html), false);
+  } catch(e) {
+    hideTyping();
+    if (e.name === "AbortError") {
+      appendMsg("bot", "<p>Stopped.</p>", false);
+    } else if (e.message && e.message.indexOf("RATE_LIMIT") !== -1) {
+      appendMsg("bot", "<p>Rate limit reached &mdash; please wait a moment and try again.</p>", true);
+    } else if (e.message && e.message.indexOf("AUTH_ERROR") !== -1) {
+      appendMsg("bot", "<p>API key error &mdash; please check your Groq API key.</p>", true);
+    } else {
+      console.error("Error:", e);
+      appendMsg("bot", "<p>Something went wrong: " + (e.message||"unknown error") + ". Please try again.</p>", true);
+    }
+  }
+  busy = false; ctrl = null;
+  document.getElementById("snd").disabled = false;
+  setStop(false);
+  inp.focus();
+}
+
+function clearChat() {
+  var ch = Array.from(msgs.children);
+  for (var i=1;i<ch.length;i++) ch[i].remove();
+  chatHistory.length = 0;
+  msgs.scrollTop = 0;
+  showToast("Chat cleared","success");
+}
+
+function handleCountry(s) { var v=s.value; if(!v)return; quickAsk(v); setTimeout(function(){s.value="";},300); }
+function handleAnalysis(s) { var v=s.value; if(!v)return; quickAsk(v); setTimeout(function(){s.value="";},300); }
+
+inp.focus();
+</script>
+</body>
+</html>
