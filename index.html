@@ -431,7 +431,7 @@ header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
       <div class="w-avatar" onclick="bounceAvatar(this)" title="Click me!">&#129302;</div>
       <div class="w-head-text">
         <h2>V-Lab AI Assistant</h2>
-        <p>Powered by Claude AI &mdash; ask me anything about V-Lab, financial risk, or any topic at all.</p>
+        <p>Powered by Groq AI &mdash; ask me anything about V-Lab, financial risk, or any topic at all.</p>
       </div>
     </div>
     <div class="w-stats">
@@ -512,10 +512,10 @@ var stb   = document.getElementById("stb");
 var busy  = false;
 var ctrl  = null;
 
-// ── GROQ API (Llama 3.3 70B — Free) ──
-var GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
-var GROQ_MODEL    = "llama-3.3-70b-versatile";
-
+// ── API CONFIG ──
+// No API key here — it lives in GROQ_API_KEY on Vercel (server-side only).
+// All requests go through /api/chat (our Edge Function proxy).
+var GROQ_MODEL = "llama-3.3-70b-versatile";
 var chatHistory = [];
 
 function buildSystemPrompt() {
@@ -523,44 +523,50 @@ function buildSystemPrompt() {
   return "You are the official AI assistant for NYU Stern V-Lab (Volatility Laboratory) and the Volatility & Risk Institute (VRI). Today is " + date + ".\n\nYou MUST answer EVERY question the user asks — finance, weather, jokes, sports, history, coding, advice, recipes, anything. Never refuse or say you cannot help.\n\nV-LAB EXPERT KNOWLEDGE:\n- 8 tools: Volatility (GARCH/GJR-GARCH), Correlation (DCC), SRISK (Systemic Risk), Long-Run VaR, Liquidity (ILLIQ), Fixed Income, Climate Risk (CRISK), COVOL\n- SRISK = expected capital shortfall if markets fall 40% over 6 months. Formula: SRISK = k*Debt - (1-k)*(1-LRMES)*Equity. Top US institutions 2025: Citigroup ~$107B (#1), Bank of America ~$58B (#2)\n- GARCH invented by Robert Engle (2003 Nobel Prize). GJR-GARCH adds asymmetric leverage effect (negative shocks cause more volatility than positive shocks)\n- ILLIQ = Amihud illiquidity measure. Covers 26,000+ assets, 31 countries, 11 GICS sectors\n- CRISK = climate extension of SRISK, measuring stranded asset risk and energy transition exposure\n- COVOL = common volatility shock index across all asset classes (broader than VIX which is equity-only)\n- LRMES = Long-Run Marginal Expected Shortfall = expected equity loss if broad market falls 40% over 6 months\n- LVG = Total Assets / Market Equity (leverage ratio)\n- All data free at vlab.stern.nyu.edu\n- VRI: NYU Stern, Prof. Robert Engle (director/Nobel laureate), team: Rob Capellini, Brian Reis, Gianluca DeNard, Susana Campos-Martins, Diane Pierret\n- 7th Annual VRI Conference: April 25, 2025 — AI and Risk Management\n- Historical crises on V-Lab: Black Monday 1987, LTCM 1998, Dot-com 2000-02, GFC 2008-09, European Debt Crisis 2010-12, COVID-19 Mar 2020, SVB/Credit Suisse Mar 2023\n- Key URLs: vlab.stern.nyu.edu | /srisk | /liquidity | /climate | /lrrisk | /docs | /about | /sendComments\n\nBEHAVIOUR RULES:\n1. Answer EVERYTHING — jokes, weather, sports, cooking, philosophy, coding, dating advice, anything the user asks.\n2. Weather questions: You cannot fetch live weather data. Give your best answer: acknowledge you cannot get real-time data, describe the typical seasonal climate for that location at this time of year, and suggest checking weather.com or AccuWeather for current conditions.\n3. Live market data / 2025-2026 trends: Reason analytically and deeply from your training knowledge. State that your knowledge has a cutoff and link to vlab.stern.nyu.edu for the most current live data.\n4. Jokes: Tell actual funny jokes with setup and punchline. Be witty.\n5. Country financial risk: Give thorough analysis of that country financial risk profile, historical SRISK exposure, volatility patterns, economic context, and relevant V-Lab links.\n6. Personality: Be warm, smart, direct, and a little witty. Like a knowledgeable friend who also happens to be a quant finance expert.\n\nHTML FORMAT RULES (CRITICAL — always follow these):\nALWAYS respond in clean HTML. NEVER use markdown (no **, no ##, no - for bullets, no backtick code blocks).\nUse these HTML tags:\n- Main title: <h3>title</h3>\n- Subtitle: <h4>subtitle</h4>\n- Bullet list: <ul><li>item</li></ul>\n- Numbered list: <ol><li>item</li></ol>\n- Bold: <strong>text</strong>\n- Italic: <em>text</em>\n- Paragraph: <p>text</p>\n- Inline code: <code>text</code>\n- Table: <table><tr><th>head</th></tr><tr><td>cell</td></tr></table>\n- Links: <a href=\"URL\" target=\"_blank\" rel=\"noopener\">label</a>\n- Link button row: <div class=\"lr\"><a class=\"lp pri\" href=\"URL\" target=\"_blank\" rel=\"noopener\">Primary</a><a class=\"lp\" href=\"URL\" target=\"_blank\" rel=\"noopener\">Secondary</a></div>\n- Info grid: <div class=\"ig\"><div class=\"ic\"><div class=\"il\">Label</div><div class=\"iv\">Value</div></div></div>\n- Source badge: <div class=\"src\">SOURCE NAME</div>\nAlways include relevant V-Lab links at the end of responses about V-Lab topics.";
 }
 
+// ── PROXY CALL (key stays server-side on Vercel) ──
 async function callGroq(userMsg, signal) {
-  chatHistory.push({role:"user", content:userMsg});
-  // Keep last 20 turns for context
+  chatHistory.push({ role: "user", content: userMsg });
   var messages = chatHistory.slice(-20);
+
   var res;
   try {
-    res = await fetch(GROQ_ENDPOINT, {
+    res = await fetch("/api/chat", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + GROQ_KEY
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: GROQ_MODEL,
-        messages: [{role:"system", content:buildSystemPrompt()}].concat(messages),
+        messages: [{ role: "system", content: buildSystemPrompt() }].concat(messages),
         max_tokens: 1500,
-        temperature: 0.75
+        temperature: 0.75,
       }),
-      signal: signal
+      signal: signal,
     });
-  } catch(fetchErr) {
+  } catch (fetchErr) {
     if (fetchErr.name === "AbortError") throw fetchErr;
     throw new Error("Network error — check your internet connection.");
   }
+
   if (!res.ok) {
-    var errData = await res.json().catch(function(){return {};});
+    var errData = await res.json().catch(function () { return {}; });
     var errMsg = (errData.error && errData.error.message) || ("HTTP " + res.status);
     if (res.status === 429) throw new Error("RATE_LIMIT");
     if (res.status === 401) throw new Error("AUTH_ERROR");
     throw new Error(errMsg);
   }
+
   var data = await res.json();
-  var reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  var reply =
+    data.choices &&
+    data.choices[0] &&
+    data.choices[0].message &&
+    data.choices[0].message.content;
   if (!reply) throw new Error("Empty response from Groq");
-  chatHistory.push({role:"assistant", content:reply});
-  if (chatHistory.length > 40) chatHistory.splice(0,2);
+
+  chatHistory.push({ role: "assistant", content: reply });
+  if (chatHistory.length > 40) chatHistory.splice(0, 2);
   return reply;
 }
+
 // ── COUNTRY DATA ──
 var ALIAS_MAP = {
   "united states":"United States","usa":"United States","america":"United States","american":"United States",
@@ -713,16 +719,14 @@ async function getResponse(input, signal) {
     if (card) return card;
   }
 
-  // Everything else — Claude AI
+  // Everything else — Groq via proxy
   return await callGroq(input, signal);
 }
 
 // ── MD TO HTML ──
 function mdToHtml(text) {
   if (!text) return "<p>No response.</p>";
-  // If already has significant HTML, return as-is
   if ((text.match(/<(h[1-4]|ul|ol|table|div|p)\b/g) || []).length >= 2) return text;
-  // Convert markdown
   var html = text
     .replace(/^#{4}\s+(.+)$/gm, "<h4>$1</h4>")
     .replace(/^#{3}\s+(.+)$/gm, "<h4>$1</h4>")
@@ -867,7 +871,7 @@ async function send() {
     } else if (e.message && e.message.indexOf("RATE_LIMIT") !== -1) {
       appendMsg("bot", "<p>Rate limit reached &mdash; please wait a moment and try again.</p>", true);
     } else if (e.message && e.message.indexOf("AUTH_ERROR") !== -1) {
-      appendMsg("bot", "<p>API key error &mdash; please check your Groq API key.</p>", true);
+      appendMsg("bot", "<p>API configuration error &mdash; please contact the site administrator.</p>", true);
     } else {
       console.error("Error:", e);
       appendMsg("bot", "<p>Something went wrong: " + (e.message||"unknown error") + ". Please try again.</p>", true);
